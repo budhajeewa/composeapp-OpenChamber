@@ -1,0 +1,22 @@
+# Example host-directory mounts for OpenChamber.
+# Copy this file to workspace.mounts.yaml and add your own entries:
+#   cp workspace.mounts.yaml.example workspace.mounts.yaml
+# Then recreate the app: podman compose up -d
+services:
+  openchamber:
+    volumes:
+      # - ${HOME}/Projects/example:/home/openchamber/workspaces/example:z
+      # - /mnt/data/reference:/home/openchamber/workspaces/reference:ro,z
+    # To add more host directories, add entries below:
+    #
+    #   - ${HOME}/Projects/example:/home/openchamber/workspaces/example:z
+    #   - /mnt/data/reference:/home/openchamber/workspaces/reference:ro,z
+    #
+    # :z shares the SELinux label with other containers. Use :Z instead when
+    # the directory belongs only to this container. Keep :ro for read-only.
+    #
+    # To expose a whole parent directory and add or remove its
+    # subdirectories without recreating the container, mount it under its own
+    # name:
+    #
+    #   - ${HOME}/Projects:/home/openchamber/workspaces/Projects:z

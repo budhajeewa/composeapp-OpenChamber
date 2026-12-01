@@ -1,0 +1,33 @@
+include:
+  - workspace.mounts.yaml
+
+services:
+  openchamber:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: openchamber
+    hostname: openchamber
+    restart: unless-stopped
+    init: true
+    userns_mode: keep-id
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${PORT_UI:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      OPENCHAMBER_HOST: 0.0.0.0
+      OPENCHAMBER_LAN_URL: http://localhost:${PORT_UI:-3000}
+      OPENCHAMBER_TERMINAL_SHELL: /bin/bash
+      OPENCODE_BINARY: /usr/local/bin/opencode
+    volumes:
+      - ./data/config:/home/openchamber/.config:Z
+      - ./data/local:/home/openchamber/.local:Z
+      - ./data/ssh:/home/openchamber/.ssh:Z
+      - ./data/gitconfig:/home/openchamber/.gitconfig:Z
+      - ./workspace:/home/openchamber/workspaces:Z
+      - ./workspace.mounts.yaml:/home/openchamber/workspace.mounts.yaml:ro
