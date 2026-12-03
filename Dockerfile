@@ -35,7 +35,7 @@ RUN mkdir -p /etc/containers \
 
 # The image bundles an API-only OpenCode server. The full CLI provides the
 # shared service and `opencode pair --remote` for away-from-home pairing.
-RUN npm install -g --prefix /usr/local @opencode/cli@2.4.3 \
+RUN npm install -g --prefix /usr/local @opencode/cli@2.4.4 \
     && /usr/local/bin/opencode --version
 
 ENV EDITOR=nano \
