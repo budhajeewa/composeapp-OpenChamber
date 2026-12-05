@@ -35,7 +35,11 @@ RUN mkdir -p /etc/containers \
 
 # The image bundles an API-only OpenCode server. The full CLI provides the
 # shared service and `opencode pair --remote` for away-from-home pairing.
-RUN npm install -g --prefix /usr/local @opencode/cli@2.4.4 \
+# Global npm packages are declared in deps/package.json (single source of
+# truth, kept current by Dependabot's npm ecosystem) and installed here.
+COPY deps/package.json /tmp/deps/package.json
+RUN SPECS="$(node -e "console.log(Object.entries(require('/tmp/deps/package.json').dependencies || {}).map(function(e) { return e[0] + '@' + e[1]; }).join(' '))")" \
+    && if [ -n "$SPECS" ]; then npm install -g --prefix /usr/local $SPECS; fi \
     && /usr/local/bin/opencode --version
 
 ENV EDITOR=nano \
