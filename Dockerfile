@@ -37,9 +37,21 @@ RUN mkdir -p /etc/containers \
 # shared service and `opencode pair --remote` for away-from-home pairing.
 # Global npm packages are declared in deps/package.json (single source of
 # truth, kept current by Dependabot's npm ecosystem) and installed here.
+#
+# Install locally and copy into the global prefix instead of using `npm -g`:
+# npm's global install ignores --omit=optional, so @opencode/cli would pull
+# all four Linux x64 variants (~1 GB). A local install omits the optional
+# packages, and @opencode/cli's postinstall fetches only the matching binary.
 COPY deps/package.json /tmp/deps/package.json
-RUN SPECS="$(node -e "console.log(Object.entries(require('/tmp/deps/package.json').dependencies || {}).map(function(e) { return e[0] + '@' + e[1]; }).join(' '))")" \
-    && if [ -n "$SPECS" ]; then npm install -g --prefix /usr/local $SPECS; fi \
+RUN cd /tmp/deps \
+    && npm install --omit=optional --omit=dev --no-audit --no-fund \
+    && cp -a node_modules/. /usr/local/lib/node_modules/ \
+    && for bin in node_modules/.bin/*; do \
+         [ -e "$bin" ] || continue; \
+         ln -sf "/usr/local/lib/node_modules/.bin/$(basename "$bin")" "/usr/local/bin/$(basename "$bin")"; \
+       done \
+    && cd / \
+    && rm -rf /tmp/deps /root/.npm \
     && /usr/local/bin/opencode --version
 
 ENV EDITOR=nano \
