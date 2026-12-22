@@ -1,5 +1,6 @@
 # Local secrets and machine-specific state — never commit.
 .env
+compose.override.yaml
 data/
 workspace/
 
