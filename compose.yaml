@@ -21,7 +21,6 @@ services:
       - .env
     environment:
       OPENCHAMBER_HOST: 0.0.0.0
-      OPENCHAMBER_LAN_URL: http://localhost:${PORT_UI:-3000}
       OPENCHAMBER_TERMINAL_SHELL: /bin/bash
       OPENCODE_BINARY: /usr/local/bin/opencode
     volumes:

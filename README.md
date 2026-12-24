@@ -6,6 +6,8 @@ terminal, and sessions run inside the container. The host only opens the UI.
 ## Access
 
 - UI: <http://localhost:3000> (`PORT_UI` in `.env`, default 3000)
+- Tailscale: <https://openchamber.<tailnet>.ts.net/> when the Tailscale
+  Service is configured (see Tailscale below)
 - Password: `OPENCHAMBER_UI_PASSWORD` in `.env`
 - Published on `127.0.0.1` only
 
@@ -19,8 +21,9 @@ terminal, and sessions run inside the container. The host only opens the UI.
    cp -n workspace.mounts.yaml.example workspace.mounts.yaml
    ```
 
-   Set a UI password in `.env`, and a free `PORT_UI` if port 3000 is
-   taken (`OPENCHAMBER_LAN_URL` follows it automatically).
+   Set a UI password in `.env`. Set `OPENCHAMBER_LAN_URL` to the address
+   other devices use to reach the app (for example the Tailscale Service
+   URL), and set a free `PORT_UI` if port 3000 is taken.
 2. Start the app in ComposeDeck, or run `podman compose up -d` from this folder.
 3. Open <http://localhost:3000> (or your configured port).
 4. Unlock with the password. **Trust this device** is optional.
@@ -71,6 +74,38 @@ the volume entries into `compose.yaml`.
 
 Start the app in ComposeDeck, then open <http://localhost:3000>. Use the
 browser's install or PWA option if you want a standalone window.
+
+## Tailscale
+
+OpenChamber can be published through a Tailscale Service, which gives it the
+stable address <https://openchamber.<your-tailnet>.ts.net/> with no port or
+path. This uses the host's Tailscale client and its existing
+`127.0.0.1:3000` port.
+
+A Tailscale Service host must authenticate with a tagged identity (not a user
+account) and run Tailscale 1.86 or later. Adding a tag to a node removes the
+associated user account, so use a server or another node you are comfortable
+tagging.
+
+1. In the Tailscale admin console, open **Services**, choose **Advertise** →
+   **Define a Service**, and create a service named `openchamber` with
+   endpoint `tcp:443`. Its CLI name is `svc:openchamber`.
+2. Verify the host is tagged (`sudo tailscale status --json | jq
+   '.Self.Tags'`) and advertise OpenChamber on the service:
+
+   ```sh
+   sudo tailscale serve --service=svc:openchamber --https=443 http://127.0.0.1:3000
+   ```
+
+3. Approve the host under **Services** → **svc:openchamber** → **Service
+   hosts** if it is not auto-approved. If tailnet ACLs restrict access, allow
+   devices to reach `svc:openchamber` on port 443.
+4. Set `OPENCHAMBER_LAN_URL` in `.env` to your service URL,
+   `https://openchamber.<your-tailnet>.ts.net`, then run
+   `podman compose up -d`.
+
+Tailscale Serve reaches OpenChamber over the host loopback port, so no
+trusted-proxy setting is required.
 
 ## Remote pairing
 
