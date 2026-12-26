@@ -24,9 +24,10 @@ services:
       OPENCHAMBER_TERMINAL_SHELL: /bin/bash
       OPENCODE_BINARY: /usr/local/bin/opencode
     volumes:
-      - ./data/config:/home/openchamber/.config:z
-      - ./data/local:/home/openchamber/.local:z
-      - ./data/ssh:/home/openchamber/.ssh:z
-      - ./data/gitconfig:/home/openchamber/.gitconfig:z
-      - ./workspace:/home/openchamber/workspaces/_:z
-      - ./workspace.mounts.yaml:/home/openchamber/workspace.mounts.yaml:ro
+      - "${DATA_ROOT:-./data}/config:/home/openchamber/.config:z"
+      - "${DATA_ROOT:-./data}/local:/home/openchamber/.local:z"
+      - "${DATA_ROOT:-./data}/ssh:/home/openchamber/.ssh:z"
+      - "${DATA_ROOT:-./data}/gitconfig:/home/openchamber/.gitconfig:z"
+      - "${DATA_ROOT:-./data}/hindsight:/home/openchamber/.hindsight:z"
+      - "${WORKSPACE_PATH:-./workspace}:/home/openchamber/workspaces/_:z"
+      - "./workspace.mounts.yaml:/home/openchamber/workspace.mounts.yaml:ro"

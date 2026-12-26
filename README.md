@@ -23,7 +23,10 @@ terminal, and sessions run inside the container. The host only opens the UI.
 
    Set a UI password in `.env`. Set `OPENCHAMBER_LAN_URL` to the address
    other devices use to reach the app (for example the Tailscale Service
-   URL), and set a free `PORT_UI` if port 3000 is taken.
+   URL), set a free `PORT_UI` if port 3000 is taken, and set `DATA_ROOT`
+   and `WORKSPACE_PATH` to absolute host paths to keep persistent state
+   and the workspace outside this folder (defaults: `./data`,
+   `./workspace`).
 2. Start the app in ComposeDeck, or run `podman compose up -d` from this folder.
 3. Open <http://localhost:3000> (or your configured port).
 4. Unlock with the password. **Trust this device** is optional.
@@ -119,23 +122,26 @@ The link is single-use and expires in five minutes. It uses OpenTunnel, so no po
 
 ## Data
 
-- `data/config` → `/home/openchamber/.config` — OpenChamber settings and OpenCode config
-- `data/local` → `/home/openchamber/.local` — OpenCode data, sessions, and provider auth
-- `data/ssh` → `/home/openchamber/.ssh` — generated SSH key
-- `data/gitconfig` → `/home/openchamber/.gitconfig` — default Git identity
-- `workspace` → `/home/openchamber/workspaces` — the working directory
+Persistent state lives under `DATA_ROOT` (default `./data`), and the default workspace under `WORKSPACE_PATH` (default `./workspace`).
+
+- `DATA_ROOT/config` → `/home/openchamber/.config` — OpenChamber settings and OpenCode config
+- `DATA_ROOT/local` → `/home/openchamber/.local` — OpenCode data, sessions, and provider auth
+- `DATA_ROOT/ssh` → `/home/openchamber/.ssh` — generated SSH key
+- `DATA_ROOT/gitconfig` → `/home/openchamber/.gitconfig` — default Git identity
+- `DATA_ROOT/hindsight` → `/home/openchamber/.hindsight` — Hindsight coding-agent plugin config and logs
+- `WORKSPACE_PATH` → `/home/openchamber/workspaces/_` — the default working directory
 
 No host OpenChamber or OpenCode configuration is mounted.
 
 ## Security
 
 The app runs rootless with `userns_mode: keep-id`, `cap_drop: ALL`,
-`no-new-privileges`, and SELinux labels (`:Z` for app data, `:z`/`:ro,z` for
-host mounts). It does not mount a container-engine socket or the host home
-directory.
+`no-new-privileges`, and SELinux labels (`:z` for app data and the workspace;
+`:z`/`:ro,z` for host mounts). It does not mount a container-engine socket or
+the host home directory.
 
-The agent can read and write `data/`, `workspace/`, and every mounted host
-directory. Use `:ro,z` for reference material. OpenChamber and the agent share
+The agent can read and write `DATA_ROOT`, `WORKSPACE_PATH`, and every mounted
+host directory. Use `:ro,z` for reference material. OpenChamber and the agent share
 the container and user, so OpenChamber's stored tokens are readable by the
 agent; keep tokens scoped and use separate containers if you need a stronger
 separation. A kernel exploit is outside the container boundary; use a VM for
@@ -149,7 +155,7 @@ the app at a separate host-side OpenChamber or OpenCode server.
 The image extends `ghcr.io/openchamber/openchamber:2.8.1` with Git, Bash,
 Node.js, Bun, Python with pip, build tools, curl, jq, ripgrep, and nano
 (set as `EDITOR` and `VISUAL`). OpenCode's
-in-app updates are disabled in `data/config/opencode/opencode.jsonc`.
+in-app updates are disabled in `DATA_ROOT/config/opencode/opencode.jsonc`.
 
 To update, change the base tag in `Dockerfile`, then rebuild. The
 image tag follows the compose project, so each checkout keeps its own
