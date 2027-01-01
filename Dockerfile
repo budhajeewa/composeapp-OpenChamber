@@ -1,4 +1,4 @@
-FROM ghcr.io/openchamber/openchamber:2.12.0
+FROM ghcr.io/openchamber/openchamber:2.12.1
 
 USER root
 
